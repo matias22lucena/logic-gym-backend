@@ -1,4 +1,23 @@
+
 import Clase from "../models/clase.model.js";
+
+// VALIDAR QUE LA FECHA Y HORA SEAN FUTURAS
+const validarFechaHora = (fecha, hora) => {
+  if (typeof fecha !== "string" || typeof hora !== "string") {
+    return false;
+  }
+
+  const fechaComprobada = new Date(`${fecha}T12:00:00Z`);
+  const fechaHoraClase = new Date(`${fecha}T${hora}:00-03:00`);
+
+  return (
+    !isNaN(fechaComprobada.getTime()) &&
+    fechaComprobada.toISOString().slice(0, 10) === fecha &&
+    !isNaN(fechaHoraClase.getTime()) &&
+    fechaHoraClase > new Date()
+  );
+};
+
 
 export const crearClase = async (req, res) => {
   try {
@@ -7,6 +26,12 @@ export const crearClase = async (req, res) => {
     if (!detalleClase || !profesor || !fecha || !hora) {
       return res.status(400).json({
         mensaje: "Todos los campos son obligatorios",
+      });
+    }
+
+    if (!validarFechaHora(fecha, hora)) {
+      return res.status(400).json({
+        mensaje: "La fecha y hora de la clase deben ser futuras",
       });
     }
 
@@ -32,6 +57,7 @@ export const crearClase = async (req, res) => {
   }
 };
 
+
 export const obtenerClases = async (req, res) => {
   try {
     const clases = await Clase.find().sort({ fecha: 1, hora: 1 });
@@ -46,6 +72,7 @@ export const obtenerClases = async (req, res) => {
   }
 };
 
+
 export const editarClase = async (req, res) => {
   try {
     const { id } = req.params;
@@ -54,6 +81,12 @@ export const editarClase = async (req, res) => {
     if (!detalleClase || !profesor || !fecha || !hora) {
       return res.status(400).json({
         mensaje: "Todos los campos son obligatorios",
+      });
+    }
+
+    if (!validarFechaHora(fecha, hora)) {
+      return res.status(400).json({
+        mensaje: "La fecha y hora de la clase deben ser futuras",
       });
     }
 
@@ -67,6 +100,7 @@ export const editarClase = async (req, res) => {
       },
       {
         new: true,
+        runValidators: true,
       }
     );
 
@@ -88,6 +122,7 @@ export const editarClase = async (req, res) => {
     });
   }
 };
+
 
 export const eliminarClase = async (req, res) => {
   try {
